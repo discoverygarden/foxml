@@ -295,10 +295,7 @@ class Foxml extends ReadOnlyStream implements FoxmlInterface {
    * {@inheritDoc}
    */
   public function realpath() {
-    // XXX: Avoiding spamming via trigger_error() here, as we expect this to be
-    // called legitimately, such as from:
-    // - https://git.drupalcode.org/project/imagemagick/-/blob/218b8bb59225232eb502862c202a7a3849cf0e6e/src/EventSubscriber/ImagemagickEventSubscriber.php#L136
-    return FALSE;
+    return $this->fileSystem->realpath($this->getLocalPath());
   }
 
   /**
