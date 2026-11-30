@@ -7,6 +7,7 @@ use Drupal\file\FileRepositoryInterface;
 use Drupal\foxml\StreamWrapper\FoxmlInterface;
 use Drupal\system\FileDownloadController as UpstreamFileDownloadController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -46,6 +47,16 @@ class FileDownloadController extends UpstreamFileDownloadController {
       $response->setFile($unwrapped);
       if ($file_entity = $this->fileRepository->loadByUri($path)) {
         $response->headers->set('x-discoverygarden-file-id', $file_entity->id());
+        // Provide a real filename for downloads; otherwise, agents derive one
+        // from the (possibly redirected) storage path.
+        if ($request->query->has('download') && !$response->headers->has('Content-Disposition')) {
+          $response->headers->set('Content-Disposition', $response->headers->makeDisposition(
+            ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+            $file_entity->getFilename(),
+            // Fallback for non-ASCII names.
+            preg_replace('#[^\x20-\x7e]|[%\\\\/]#', '_', $file_entity->getFilename()),
+          ));
+        }
       }
     }
     return $response;
