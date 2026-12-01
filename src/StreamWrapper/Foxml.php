@@ -295,7 +295,9 @@ class Foxml extends ReadOnlyStream implements FoxmlInterface {
    * {@inheritDoc}
    */
   public function realpath() {
-    return $this->fileSystem->realpath($this->getLocalPath());
+    return ($path = $this->getLocalPath()) ?
+      $this->fileSystem->realpath($path) :
+      FALSE;
   }
 
   /**
